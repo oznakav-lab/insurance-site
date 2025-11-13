@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>השוואת ביטוח נסיעות לחו"ל – חסכון עד 50%!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #00d4ff;
+      --dark: #0f1620;
+      --light: #f8f9fa;
+      --success: #28a745;
+      --warning: #ffc107;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Rubik', sans-serif; background: var(--dark); color: #fff; line-height: 1.6; }
+    .container { max-width: 1200px; margin: auto; padding: 20px; }
+    header { text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #1a2332, #0f1620); }
+    h1 { font-size: 2.5em; margin-bottom: 10px; }
+    .subtitle { color: #aaa; font-size: 1.2em; }
+    .form-card { background: #1a2332; padding: 30px; border-radius: 20px; margin: 30px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-weight: 500; }
+    input, select { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #2a3444; color: #fff; font-size: 1em; }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; }
+    .checkbox { display: flex; align-items: center; gap: 5px; }
+    .btn { background: var(--primary); color: #000; padding: 15px 30px; font-weight: bold; border: none; border-radius: 50px; cursor: pointer; font-size: 1.2em; width: 100%; margin-top: 20px; }
+    .btn:hover { background: #00ffaa; }
+    .results { margin-top: 40px; display: none; }
+    .offer { background: #1a2332; border-radius: 15px; padding: 20px; margin: 15px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 2px solid transparent; }
+    .offer.best { border-color: var(--success); }
+    .offer.recommended { border-color: var(--warning); }
+    .company { display: flex; align-items: center; gap: 15px; }
+    .company img { width: 50px; height: 50px; border-radius: 50%; object-fit: contain; background: white; padding: 5px; }
+    .price { font-size: 1.8em; font-weight: bold; color: var(--primary); }
+    .stars { color: #ffd700; }
+    .badge { background: var(--success); color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.8em; margin-left: 10px; }
+    .coverages { font-size: 0.9em; color: #ccc; margin-top: 10px; }
+    @media (max-width: 768px) { .offer { flex-direction: column; text-align: center; } .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>השוואת ביטוח נסיעות לחו"ל – חסכון עד 50%!</h1>
+      <p class="subtitle">7 חברות מובילות • הצעות מותאמות • תוך 30 שניות</p>
+    </header>
+
+    <div class="form-card">
+      <div class="form-grid">
+        <div>
+          <label>יעד הנסיעה</label>
+          <select id="destination">
+            <option value="1">אירופה (מקדם 1)</option>
+            <option value="1.2">ארה"ב (מקדם 1.2)</option>
+            <option value="1.1">תאילנד (מקדם 1.1)</option>
+            <option value="1.3">דובאי (מקדם 1.3)</option>
+          </select>
+        </div>
+        <div>
+          <label>תאריך יציאה</label>
+          <input type="date" id="startDate" />
+        </div>
+        <div>
+          <label>תאריך חזרה</label>
+          <input type="date" id="endDate" />
+        </div>
+        <div>
+          <label>מספר נוסעים</label>
+          <input type="number" id="travelers" value="1" min="1" />
+        </div>
+        <div>
+          <label>גילאי הנוסעים (מופרדים בפסיק)</label>
+          <input type="text" id="ages" placeholder="למשל: 30,25,5" />
+        </div>
+      </div>
+      <div class="checkbox-group">
+        <div class="checkbox"><input type="checkbox" id="medical" /> <label for="medical">מצב רפואי קיים</label></div>
+        <div class="checkbox"><input type="checkbox" id="pregnancy" /> <label for="pregnancy">הריון (עד שבוע 30)</label></div>
+        <div class="checkbox"><input type="checkbox" id="sports" /> <label for="sports">ספורט אתגרי</label></div>
+        <div class="checkbox"><input type="checkbox" id="winter" /> <label for="winter">ספורט חורף</label></div>
+        <div class="checkbox"><input type="checkbox" id="cellular" /> <label for="cellular">כיסוי סלולרי</label></div>
+      </div>
+      <button class="btn" onclick="compareInsurance()">השווה עכשיו!</button>
+    </div>
+
+    <div class="results" id="results">
+      <h2>ההצעות הכי טובות עבורך:</h2>
+      <!-- הצעות יופיעו כאן -->
+    </div>
+  </div>
+
+  <script>
+    const companies = [
+      { name: "פספורטכארד", logo: "https://www.passportcard.co.il/wp-content/uploads/2020/07/logo-passportcard.png", rating: 4.9, basePrice: 1.5, recommended: true },
+      { name: "הראל", logo: "https://www.harel-group.co.il/SiteCollectionImages/harel-logo.png", rating: 4.8, basePrice: 1.6, recommended: true },
+      { name: "מנורה", logo: "https://www.menoramivt.co.il/images/logo.png", rating: 4.7, basePrice: 1.4 },
+      { name: "מגדל", logo: "https://www.migdal.co.il/images/logo.png", rating: 4.6, basePrice: 1.7 },
+      { name: "כלל", logo: "https://www.clalbit.co.il/images/logo.png", rating: 4.5, basePrice: 1.5 },
+      { name: "פניקס", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Phoenix_Insurance_Company.svg/512px-Phoenix_Insurance_Company.svg.png", rating: 4.4, basePrice: 1.6 },
+      { name: "FNX", logo: "https://www.fnx.co.il/images/logo.png", rating: 4.3, basePrice: 1.8 }
+    ];
+
+    function compareInsurance() {
+      const start = new Date(document.getElementById("startDate").value);
+      const end = new Date(document.getElementById("endDate").value);
+      const days = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
+      const travelers = parseInt(document.getElementById("travelers").value) || 1;
+      const ages = document.getElementById("ages").value.split(",").map(a => parseInt(a.trim()) || 30);
+      const avgAge = ages.reduce((a, b) => a + b, 0) / ages.length;
+      const destFactor = parseFloat(document.getElementById("destination").value) || 1;
+      const medical = document.getElementById("medical").checked ? 1.5 : 1;
+      const pregnancy = document.getElementById("pregnancy").checked ? 1.2 : 1;
+      const sports = document.getElementById("sports").checked ? 1.3 : 1;
+      const winter = document.getElementById("winter").checked ? 1.4 : 1;
+      const cellular = document.getElementById("cellular").checked ? 1.1 : 1;
+      const factor = destFactor * medical * pregnancy * sports * winter * cellular * (avgAge > 60 ? 1.2 : 1);
+
+      const results = document.getElementById("results");
+      results.style.display = "block";
+      results.innerHTML = "<h2>ההצעות הכי טובות עבורך:</h2>";
+
+      companies.sort((a, b) => (a.basePrice * factor * days * travelers) - (b.basePrice * factor * days * travelers));
+      let bestPrice = companies[0].basePrice * factor * days * travelers;
+
+      companies.forEach(c => {
+        const price = Math.round(c.basePrice * factor * days * travelers);
+        const isBest = price === bestPrice;
+        const isRecommended = c.recommended;
+        const offer = `
+          <div class="offer ${isBest ? 'best' : ''} ${isRecommended ? 'recommended' : ''}">
+            <div class="company">
+              <img src="${c.logo}" alt="${c.name}" onerror="this.src='https://via.placeholder.com/50';" />
+              <div>
+                <strong>${c.name}</strong><br>
+                <span class="stars">${'★'.repeat(Math.floor(c.rating))} (${c.rating})</span>
+                ${isBest ? '<span class="badge" style="background:var(--success);">הכי זול!</span>' : ''}
+                ${isRecommended ? '<span class="badge" style="background:var(--warning);">מומלץ לשירות</span>' : ''}
+              </div>
+            </div>
+            <div>
+              <div class="price">$${price} (כ-₪${Math.round(price * 3.7)})</div>
+              <div class="coverages">כיסויים: רפואי, חיפוש והצלה, מטען, ביטול נסיעה, ספורט ועוד.</div>
+            </div>
+            <button class="btn" style="width:auto; padding:10px 20px; font-size:1em;" onclick="alert('נשלח לך הצעה מ-${c.name} בוואטסאפ!')">קחו לי!</button>
+          </div>`;
+        results.innerHTML += offer;
+      });
+    }
+
+    // מילוי תאריכים אוטומטי
+    document.getElementById("startDate").valueAsDate = new Date();
+    const end = new Date();
+    end.setDate(end.getDate() + 7);
+    document.getElementById("endDate").valueAsDate = end;
+  </script>
+</body>
+</html>
